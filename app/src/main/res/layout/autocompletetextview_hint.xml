@@ -23,9 +23,11 @@
         xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@android:id/text1"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:textColor="?attr/colorText"
-        android:background="?attr/colorPrimaryLight"
-        android:gravity="left"
-        android:padding="2dp">
+        android:layout_height="wrap_content"
+        android:minHeight="48dp"
+        android:textColor="?attr/colorTextDark"
+        android:background="?attr/colorPrimary"
+        android:gravity="start|center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
 </TextView>

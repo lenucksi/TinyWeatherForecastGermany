@@ -71,6 +71,7 @@
     <string name="a11y_remove_favorite" tools:ignore="MissingTranslation">Remove from favourites</string>
     <string name="picker_section_favourites" tools:ignore="MissingTranslation">★ FAVOURITES</string>
     <string name="picker_section_stations" tools:ignore="MissingTranslation">ALL STATIONS / AREAS</string>
+    <string name="picker_no_results" tools:ignore="MissingTranslation">No stations found</string>
     <!-- TASK-62: this is now the field's hint, not a separate caption label. -->
     <string name="actionbar_textinput_title">Search stations or places</string>
     <string name="actionbar_textinput_hint">Try country specific notations</string>
