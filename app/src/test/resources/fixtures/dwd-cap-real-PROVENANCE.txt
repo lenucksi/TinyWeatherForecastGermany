@@ -1,0 +1,33 @@
+TASK-94 / real DWD warning fixtures used by DwdRealWarningFixtureTest.
+No synthetic warnings and no recoloured polygons: every byte below was downloaded
+from an official/public archive on 2026-11-28.
+
+1) dwd-cap-summer-20170821.zip (40,769 bytes, sha256
+   38a5bd984af82e18dc66606c0c61caa3d4419226c6537ac3e675fc631c514ca3)
+   Original DWD URL:
+   https://opendata.dwd.de/weather/alerts/cap/COMMUNEUNION_DWD_STAT/Z_CAP_C_EDZW_20170821155521_PVW_STATUS_PREMIUMDWD_COMMUNEUNION_DE.zip
+   Retrieved unmodified through the Internet Archive snapshot 20170823153053id_:
+   https://web.archive.org/web/20170823153053id_/https://opendata.dwd.de/weather/alerts/cap/COMMUNEUNION_DWD_STAT/Z_CAP_C_EDZW_20170821155521_PVW_STATUS_PREMIUMDWD_COMMUNEUNION_DE.zip
+   15 CAP 1.2 messages, production time 2017-08-21T15:55:21Z (high summer), events
+   WINDBÖEN / STARKWIND / GEWITTER / BÖEN, AREA_COLOR 255 255 0, real CAP polygons.
+   DWD Open Data, CC BY 4.0, source attribution "Deutscher Wetterdienst";
+   geodata (c) GeoBasis-DE / BKG 2013 (modified).
+
+2) dwd-cap-bbk-20260919.json (31,501 bytes, sha256
+   09de9c2ca52ebb9b5f7afc00fdd27dd20534617992de59e849957def56caa265)
+   Official BBK/NINA archive of a real DWD CAP alert:
+   https://warnung.bund.de/api31/archive/alerts/dwd.2.49.0.0.276.0.DWD.PVW.1789837260000.f831dd90-b825-45e6-b453-68d2579831c5.MUL?contentType=json
+   identifier dwd.2.49.0.0.276.0.DWD.PVW.1789837260000.f831dd90-b825-45e6-b453-68d2579831c5.MUL,
+   sent 2026-09-19T19:00:24+02:00, event STURMBÖEN, severity Moderate,
+   AREA_COLOR 251 140 0 (orange), status Actual, msgType Alert, 8 language info blocks.
+
+3) dwd-cap-bbk-20260919.geojson (8,303 bytes, sha256
+   a612cca086322a06f47efb60723d691693efca2779dd5a20dd1d6c6c638a5f19)
+   Official BBK geometry for the same warning:
+   https://warnung.bund.de/api31/warnings/dwd.2.49.0.0.276.0.DWD.PVW.1789837260000.f831dd90-b825-45e6-b453-68d2579831c5.MUL.geojson
+
+Limitation: DWD only keeps a rolling ~48-hour CAP snapshot window (see wetterdienst
+DWD alerts documentation and DWD Open Data directory). The only public multi-day CAP
+archive found (Internet Archive's 2017 crawl) contains yellow wind warnings only;
+no real archived DWD heat/red/violet CAP document was publicly retrievable on
+2026-11-28. No values were invented to fill that gap.
