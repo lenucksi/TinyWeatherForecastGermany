@@ -48,11 +48,6 @@ public class Settings extends PreferenceActivity implements SharedPreferences.On
     private CheckBoxPreference useBackgroundLocation;
     private boolean ignoreNextPrefUpdate = false;
 
-    // Follow-up (WS-2): move this message into strings.xml for localisation. This file does not
-    // own string resources, so the user-facing feedback stays a literal until that hand-off.
-    private static final String INVALID_WEATHER_HOST_MESSAGE =
-            "Invalid weather data host. Only DWD servers are allowed; using the default server.";
-
     SharedPreferences.OnSharedPreferenceChangeListener listener = new SharedPreferences.OnSharedPreferenceChangeListener() {
         @Override
         public void onSharedPreferenceChanged(SharedPreferences sharedPreferences, String s) {
@@ -231,7 +226,7 @@ public class Settings extends PreferenceActivity implements SharedPreferences.On
                         if (weatherUrlPreference!=null){
                             weatherUrlPreference.setText(WeatherSettings.PREF_WEATHER_URL_DEFAULT);
                         }
-                        Toast.makeText(context,INVALID_WEATHER_HOST_MESSAGE,Toast.LENGTH_LONG).show();
+                        Toast.makeText(context,context.getString(R.string.invalid_weather_host_message),Toast.LENGTH_LONG).show();
                         PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.ERR,
                                 "Rejected invalid weather data host, using default: "+weatherUrl);
                     } else {
