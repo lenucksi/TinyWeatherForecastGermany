@@ -1,4 +1,9 @@
-# Changelog 
+# Changelog
+
+This file records the historical upstream version history up to 0.63.4. Changes
+made in this fork are grouped into two clearly separated releases in
+[RELEASE_NOTES.md](RELEASE_NOTES.md).
+
 ## Version 0.63.4
 - fix some settings not visible
 

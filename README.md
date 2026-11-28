@@ -23,12 +23,6 @@ This repository is a maintained fork of [Tiny Weather Forecast Germany](https://
 - multiple home screen widgets
 - highly customizable
 
-## Screenshots
-
-![Screenshot #1](https://codeberg.org/Starfish/TinyWeatherForecastGermany/media/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/1.png)
-![Screenshot #2](https://codeberg.org/Starfish/TinyWeatherForecastGermany/media/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/2.png)
-![Screenshot #3](https://codeberg.org/Starfish/TinyWeatherForecastGermany/media/branch/master/fastlane/metadata/android/en-US/images/phoneScreenshots/3.png)
-
 ## How to get the app
 
 Tiny Weather Forecast Germany is available from the F-Droid main repository and also from the IzzyOnDroid repository. You can download it here:
@@ -61,12 +55,13 @@ You get user debug builds for testing here: <https://kaffeemitkoffein.de/nextclo
 
 Please note that the builds linked here are not signed by the F-Droid key, so you basically need to uninstall the F-Droid versions before installing them and vice versa.
 
-For a detailed list of recent changes, see [the changelog](https://codeberg.org/Starfish/TinyWeatherForecastGermany/src/branch/master/CHANGELOG.md). 
+For recent changes in this fork, see [RELEASE_NOTES.md](RELEASE_NOTES.md). The historical upstream version history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Building
 
-Build with the bundled Gradle wrapper (e.g. `./gradlew :app:assembleDebug`). The
-toolchain versions are pinned as follows:
+Build and test with the bundled Gradle wrapper (the same tasks run in CI):
+`./gradlew :app:assembleDebug`, `./gradlew :app:lintDebug` and
+`./gradlew :app:testDebugUnitTest`. The toolchain versions are pinned as follows:
 
 | Component | Version | Rationale |
 | --- | --- | --- |
@@ -206,7 +201,7 @@ The idea is to create a simple, floss and light-weight weather forecast app with
 
 The app uses the following permissions:
 
-- INTERNET: needed to get weather data from the DWD.
+- INTERNET: needed to get weather data from the DWD. All network traffic uses HTTPS; cleartext traffic is disabled in the app's network security configuration.
 - ACCESS_NETWORK_STATE: query network state before getting data.
 - RECEIVE_BOOT_COMPLETED: the app needs to know about a reboot to restart periodic syncs of weather data.
 - ACCESS_COARSE_LOCATION & ACCESS_FINE_LOCATION: used to optionally determine the closest weather sensors to your position. This permission needs not to be granted if this feature is not used or if the search is performed based on manually entered geo-coordinates.
