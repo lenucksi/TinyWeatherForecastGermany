@@ -155,6 +155,18 @@ public class DwdRealWarningFixtureTest {
     }
 
     @Test
+    public void combinedCameraBoundsCoverEveryRealSummerPolygon() throws Exception {
+        ArrayList<WeatherWarning> warnings = summerWarnings(RuntimeEnvironment.getApplication());
+        double[] bounds = WeatherWarningActivity.warningsBounds(warnings);
+        assertNotNull(bounds);
+        assertEquals(8.276653, bounds[0], 0.00001);
+        assertEquals(52.932287, bounds[1], 0.00001);
+        assertEquals(14.382656, bounds[2], 0.00001);
+        assertEquals(55.044381, bounds[3], 0.00001);
+        assertFalse(WeatherWarningActivity.boundsAreDegenerate(bounds));
+    }
+
+    @Test
     public void geoJsonConversionUsesRealPolygonsAndTheirRealColors() throws Exception {
         ArrayList<WeatherWarning> warnings = summerWarnings(RuntimeEnvironment.getApplication());
         String geoJson = WeatherWarningActivity.WarningGeoJson.featureCollection(warnings, false);
