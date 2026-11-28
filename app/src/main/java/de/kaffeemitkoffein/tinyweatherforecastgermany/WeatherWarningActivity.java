@@ -139,6 +139,8 @@ public class WeatherWarningActivity extends Activity {
     boolean showUvLayer = true;
     /** Set when launched with EXTRA_SHOW_UV_LAYER; survives rotation as a one-shot override. */
     boolean uvLayerExtraPending = false;
+    /** TASK-96: one-shot camera framing requested by EXTRA_FRAME_ALL_WARNINGS. */
+    boolean frameAllWarningsPending = false;
     boolean[] layerChoices = new boolean[]{true,true,true,true,true,true};
     AlertDialog layerDialog;
     boolean restoreLayerDialogOnResume = false;
@@ -208,6 +210,8 @@ public class WeatherWarningActivity extends Activity {
     public final static String SIS_PENDING_WARNING_IDENTIFIER="PENDING_WARNING_IDENTIFIER";
     /** TASK-74: explicit in-app entry point that preselects the UV overlay for one launch. */
     public final static String EXTRA_SHOW_UV_LAYER="show_uv_layer";
+    /** TASK-96: QA shortcut to frame every loaded warning polygon in one camera move. */
+    public final static String EXTRA_FRAME_ALL_WARNINGS="frame_all_warnings";
 
     // TASK-53: stable ids for the vector warning GeoJSON sources and layers.
     private final static String WARNING_SOURCE_ID="twfg-warning-polygons";
@@ -825,6 +829,9 @@ public class WeatherWarningActivity extends Activity {
                 uvLayerExtraPending = true;
                 showUvLayer = true;
                 syncLayerChoices();
+            }
+            if (launchIntent.getBooleanExtra(EXTRA_FRAME_ALL_WARNINGS,false)){
+                frameAllWarningsPending = true;
             }
         }
         useVectorMap = VectorMapConfig.isVectorMapEnabled(context);
@@ -1737,6 +1744,8 @@ public class WeatherWarningActivity extends Activity {
                     applyVectorWarningLayers();
                     // TASK-55: refresh pin/wind when the station location changes.
                     applyVectorOverlays();
+                    // TASK-96: one-shot full-warning camera framing for QA launches.
+                    frameAllWarningsOnMap();
                 } else {
                     displayMap();
                 }
@@ -3014,6 +3023,66 @@ public class WeatherWarningActivity extends Activity {
         return new double[]{minLon,minLat,maxLon,maxLat};
     }
 
+    /** TASK-96: combined {west,south,east,north} extent of every warning with geometry. */
+    static double[] warningsBounds(ArrayList<WeatherWarning> warnings){
+        double minLon=Double.POSITIVE_INFINITY, minLat=Double.POSITIVE_INFINITY;
+        double maxLon=Double.NEGATIVE_INFINITY, maxLat=Double.NEGATIVE_INFINITY;
+        int warningsWithGeometry=0;
+        if (warnings!=null){
+            for (WeatherWarning warning : warnings){
+                double[] bounds=warningBounds(warning);
+                if (bounds==null){
+                    continue;
+                }
+                warningsWithGeometry++;
+                minLon=Math.min(minLon,bounds[0]); minLat=Math.min(minLat,bounds[1]);
+                maxLon=Math.max(maxLon,bounds[2]); maxLat=Math.max(maxLat,bounds[3]);
+            }
+        }
+        if (warningsWithGeometry==0){
+            return null;
+        }
+        return new double[]{minLon,minLat,maxLon,maxLat};
+    }
+
+    /** Frames all warning polygons so the full warning map is visible at once. */
+    private void frameAllWarningsOnMap(){
+        if ((!frameAllWarningsPending) || (!useVectorMap) || (mapLibreMap==null)
+                || (!vectorWarningStyleReady)){
+            return;
+        }
+        double[] bounds=warningsBounds(weatherWarnings);
+        if (bounds==null){
+            frameAllWarningsPending=false;
+            return;
+        }
+        frameAllWarningsPending=false;
+        final LatLngBounds all=new LatLngBounds.Builder()
+                .include(new LatLng(bounds[1],bounds[0]))
+                .include(new LatLng(bounds[3],bounds[2]))
+                .build();
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                if (mapLibreMap==null){
+                    return;
+                }
+                try {
+                    mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngBounds(all,
+                            WARNING_CAMERA_PADDING));
+                } catch (Exception e){
+                    try {
+                        // newLatLngBounds needs a measured map; fit the centre instead.
+                        mapLibreMap.animateCamera(CameraUpdateFactory.newLatLngZoom(
+                                all.getCenter(),4.5d));
+                    } catch (Exception ignored){
+                        // No usable camera: leave the current view untouched.
+                    }
+                }
+            }
+        });
+    }
+
     static boolean boundsAreDegenerate(double[] bounds){
         if ((bounds==null) || (bounds.length<4)){
             return true;
@@ -4076,6 +4145,8 @@ public class WeatherWarningActivity extends Activity {
                             applyVectorOverlays();
                             // TASK-65: a notification tap can only jump once the style exists.
                             maybeJumpToPendingWarning();
+                            // TASK-96: frame all loaded warning polygons in one view.
+                            frameAllWarningsOnMap();
                         }
                     });
                     map.moveCamera(CameraUpdateFactory.newCameraPosition(new CameraPosition.Builder()
