@@ -417,7 +417,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal"
-            android:layout_alignParentLeft="true"
+            android:layout_alignParentStart="true"
             android:layout_below="@id/classicwidget_weatherconditionicon"
             android:weightSum="2">
 
@@ -427,9 +427,9 @@
                       android:layout_weight="1"
                       android:layout_width="0dp"
                       android:layout_height="wrap_content"
-                      android:layout_marginRight="2dp"
+                      android:layout_marginEnd="2dp"
                       android:textAlignment="textStart"
-                      android:layout_gravity="bottom"
+                      android:layout_gravity="bottom|start"
                       android:text="-"/>
 
             <TextView
@@ -439,9 +439,9 @@
                     android:layout_weight="1"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginLeft="2dp"
+                    android:layout_marginStart="2dp"
                     android:textAlignment="textEnd"
-                    android:layout_gravity="bottom"
+                    android:layout_gravity="bottom|end"
                     android:text="-"/>
 
         </LinearLayout>

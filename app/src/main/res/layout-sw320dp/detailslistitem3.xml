@@ -262,9 +262,9 @@
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorTextLight"
                             android:textSize="@dimen/fcmain_mediumdevice_textsize_medium"
-                            android:gravity="left"
+                            android:gravity="start"
                             android:text="@string/moonrise"
-                            android:layout_gravity="left"
+                            android:layout_gravity="start"
                             android:textAlignment="textStart"/>
 
 
@@ -275,8 +275,8 @@
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorTextLight"
                             android:textSize="@dimen/fcmain_mediumdevice_textsize_medium"
-                            android:gravity="left"
-                            android:layout_gravity="left"
+                            android:gravity="start"
+                            android:layout_gravity="start"
                             android:textAlignment="textStart"/>
 
                 </LinearLayout>
@@ -313,9 +313,9 @@
                             android:layout_height="wrap_content"
                             android:textColor="?attr/colorTextLight"
                             android:textSize="@dimen/fcmain_mediumdevice_textsize_medium"
-                            android:gravity="left"
+                            android:gravity="start"
                             android:text="@string/moonset"
-                            android:layout_gravity="left"
+                            android:layout_gravity="start"
                             android:textAlignment="textStart"/>
 
                     <TextView
@@ -326,8 +326,8 @@
                             android:layout_below="@id/dl_moon_up_value"
                             android:textColor="?attr/colorTextLight"
                             android:textSize="@dimen/fcmain_mediumdevice_textsize_medium"
-                            android:gravity="left"
-                            android:layout_gravity="left"
+                            android:gravity="start"
+                            android:layout_gravity="start"
                             android:textAlignment="textStart"/>
 
                 </LinearLayout>
