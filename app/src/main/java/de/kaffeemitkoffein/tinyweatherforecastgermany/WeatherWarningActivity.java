@@ -2328,6 +2328,28 @@ public class WeatherWarningActivity extends Activity {
         return resultarray;
     }
 
+    /**
+     * TASK-85: the legacy overlay is normally created by displayMap(), but the radar timer
+     * or a SeekBar drag can reach drawRadarSlide() before that callback ran, or after the
+     * static map bitmap failed to decode. Lazily create the mutable overlay from the base
+     * map when it is available; return false when there is nothing to paint onto so the
+     * caller degrades gracefully instead of dereferencing a null Bitmap.
+     */
+    boolean ensureLegacyRadarBitmap(){
+        if (radarBitmap!=null){
+            return true;
+        }
+        if (germanyBitmap==null){
+            return false;
+        }
+        radarBitmap = Bitmap.createBitmap(germanyBitmap.getWidth(),germanyBitmap.getHeight(),
+                Bitmap.Config.ARGB_8888);
+        radarBitmap.eraseColor(Color.TRANSPARENT);
+        MAP_PIXEL_HEIGHT = germanyBitmap.getHeight();
+        MAP_PIXEL_WIDTH  = germanyBitmap.getWidth();
+        return true;
+    }
+
     private void drawRadarSlide(final int count){
         // TASK-87: the counter follows the DRAWN frame, never the mutable field that the
         // timer increments afterwards. This is the single fix for the frozen Bild 1/24.
@@ -2337,6 +2359,14 @@ public class WeatherWarningActivity extends Activity {
             // TASK-54: no static bitmap and no hand pixel corrections here; the raw cached
             // PNG is georeferenced by the ImageSource LatLngQuad.
             applyVectorRadarFrame(count);
+            updateRainSeekBar(count);
+            lastDrawnRainSlide=count;
+            return;
+        }
+        if (!ensureLegacyRadarBitmap()){
+            // TASK-85: no static map yet (or its decode failed). Keep the slider and the
+            // captions in sync with the requested frame; a later frame paints normally
+            // once displayMap() has created the overlay.
             updateRainSeekBar(count);
             lastDrawnRainSlide=count;
             return;
