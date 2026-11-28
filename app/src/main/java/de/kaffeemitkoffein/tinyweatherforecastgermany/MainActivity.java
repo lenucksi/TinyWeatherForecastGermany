@@ -32,6 +32,7 @@ import android.graphics.Color;
 import android.graphics.Insets;
 import android.graphics.Paint;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
 import android.net.ConnectivityManager;
@@ -430,6 +431,11 @@ public class MainActivity extends Activity {
         // TASK-62: the field always shows the station that is currently in use, even
         // when the station was changed in the background or by another activity.
         showCurrentStation();
+        // TASK-97: rebind the picker so a station changed outside the UI flow cannot
+        // leave a stale delete affordance on the newly active favourite.
+        if (stationPickerAdapter != null) {
+            stationPickerAdapter.notifyDataSetChanged();
+        }
         super.onResume();
     }
 
@@ -1044,6 +1050,14 @@ public class MainActivity extends Activity {
         autoCompleteTextView.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         autoCompleteTextView.setThreshold(1);
         autoCompleteTextView.setDropDownWidth(ViewGroup.LayoutParams.MATCH_PARENT);
+        // TASK-97: let the popup use the whole area below the action bar and paint it
+        // with the same colour as its rows. A wrap-content popup left an empty strip
+        // with an abrupt edge between the hint row and the main view.
+        autoCompleteTextView.setDropDownHeight(ViewGroup.LayoutParams.MATCH_PARENT);
+        TypedValue dropdownColor = new TypedValue();
+        if (getTheme().resolveAttribute(R.attr.colorPrimary, dropdownColor, true)) {
+            autoCompleteTextView.setDropDownBackgroundDrawable(new ColorDrawable(dropdownColor.data));
+        }
         autoCompleteTextView.setCompletionHint(getResources().getString(R.string.actionbar_textinput_hint));
         autoCompleteTextView.setOnItemClickListener(clickListener);
         autoCompleteTextView.setOnKeyListener(searchOnEnterListener);
@@ -1307,6 +1321,15 @@ public class MainActivity extends Activity {
                         });
                     }
                 };
+                // The engine's constructor adds the stations synchronously, before an
+                // overridden newEntries() exists to notify the picker. Install once here
+                // so an EMPTY query already shows the full "all stations" section.
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        installPickerAdapter();
+                    }
+                });
             }
         };
         executor.execute(stationsReader);

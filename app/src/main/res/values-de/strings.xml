@@ -55,6 +55,7 @@
     <string name="a11y_remove_favorite">Aus den Favoriten entfernen</string>
     <string name="picker_section_favourites">★ FAVORITEN</string>
     <string name="picker_section_stations">ALLE STATIONEN / GEBIETE</string>
+    <string name="picker_no_results">Keine Stationen gefunden</string>
     <!-- TASK-62: this is now the field's hint, not a separate caption label. -->
     <string name="actionbar_textinput_title">Stationen oder Orte suchen</string>
     <string name="actionbar_textinput_hint">Versuche länderspezifische Bezeichnungen</string>

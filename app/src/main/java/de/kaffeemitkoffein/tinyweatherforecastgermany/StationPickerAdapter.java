@@ -71,6 +71,15 @@ public class StationPickerAdapter extends BaseAdapter implements Filterable {
         void onStationClick(Entry entry, View view);
     }
 
+    /**
+     * TASK-97: the active station must come from the live source on every bind. A cached
+     * name goes stale when the station is changed in the background or while the field is
+     * in text-entry mode, which used to leave a delete button on the active favourite.
+     */
+    public interface ActiveStationProvider {
+        Weather.WeatherLocation getActiveStation();
+    }
+
     private final Context context;
     private final DeleteRequest deleteRequest;
     private ItemClick itemClick;
@@ -82,6 +91,7 @@ public class StationPickerAdapter extends BaseAdapter implements Filterable {
     private final ArrayList<Entry> stationEntries = new ArrayList<Entry>();
     private ArrayList<Entry> visibleEntries = new ArrayList<Entry>();
     private String activeStationName;
+    private ActiveStationProvider activeStationProvider;
 
     public StationPickerAdapter(Context context,
                                 ArrayList<Weather.WeatherLocation> favorites,
@@ -91,7 +101,19 @@ public class StationPickerAdapter extends BaseAdapter implements Filterable {
         this.context = context;
         this.deleteRequest = deleteRequest;
         this.activeStationName = activeStationName;
+        // Resolved lazily at bind time, never cached in a field: rotation, filtering and
+        // background station changes must all see the station that is active *now*.
+        setActiveStationProvider(new ActiveStationProvider() {
+            @Override
+            public Weather.WeatherLocation getActiveStation() {
+                return WeatherSettings.getSetStationLocation(context);
+            }
+        });
         rebuild(favorites, allEntries, activeStationName);
+    }
+
+    public void setActiveStationProvider(ActiveStationProvider activeStationProvider) {
+        this.activeStationProvider = activeStationProvider;
     }
 
     /** Rebuild from the current favourites/stations and the currently active station. */
@@ -166,6 +188,11 @@ public class StationPickerAdapter extends BaseAdapter implements Filterable {
             result.add(new Entry(context.getString(R.string.picker_section_stations), null, true));
             result.addAll(matchingStations);
         }
+        // TASK-97 feedback: a filtered empty list must say so instead of leaving the
+        // generic completion hint as the only visible content.
+        if ((matchingFavourites.size() == 0) && (matchingStations.size() == 0) && (query.length() > 0)) {
+            result.add(new Entry(context.getString(R.string.picker_no_results), null, true));
+        }
         return result;
     }
 
@@ -192,8 +219,38 @@ public class StationPickerAdapter extends BaseAdapter implements Filterable {
     }
 
     private boolean isActive(Weather.WeatherLocation favorite) {
-        return (activeStationName != null) && (favorite != null) &&
-                activeStationName.equals(favorite.getName());
+        if (favorite == null) {
+            return false;
+        }
+        Weather.WeatherLocation active = activeStationProvider == null
+                ? null : activeStationProvider.getActiveStation();
+        if (active != null) {
+            return sameStation(active, favorite);
+        }
+        // Legacy callers may only supply the station id. Never fall back to a stale
+        // value when a live station is available: that is the bug TASK-97 fixes.
+        return (activeStationName != null) && (activeStationName.length() > 0) &&
+                activeStationName.equalsIgnoreCase(favorite.getName());
+    }
+
+    /** Station id is authoritative; fall back to the description when an id is missing. */
+    private static boolean sameStation(Weather.WeatherLocation active, Weather.WeatherLocation favorite) {
+        String activeName = active.getName();
+        String favoriteName = favorite.getName();
+        if ((activeName != null) && (activeName.length() > 0) &&
+                (favoriteName != null) && (favoriteName.length() > 0)) {
+            return activeName.equalsIgnoreCase(favoriteName);
+        }
+        String activeDescription = active.getOriginalDescription();
+        String favoriteDescription = favorite.getOriginalDescription();
+        return (activeDescription != null) && (activeDescription.length() > 0) &&
+                activeDescription.equalsIgnoreCase(favoriteDescription);
+    }
+
+    /** Synchronous filter publish, also used by unit tests for the typing/filter state. */
+    void applyFilter(CharSequence constraint) {
+        visibleEntries = filterEntries(constraint == null ? "" : constraint.toString());
+        notifyDataSetChanged();
     }
 
     @Override
