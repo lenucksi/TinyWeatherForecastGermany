@@ -64,10 +64,15 @@
     <string name="largewidget_description">Large</string> <!-- deprecated -->
     <string name="preview_fake_warning_text">WIND GUSTS</string>
     <string name="station_does_not_exist">The station you have entered does not exist. Please select from the suggested stations in the list.</string>
-    <string name="favorites_cleared">Favorites are deleted.</string>
-    <string name="favorites_delete_title">Delete favorites</string>
-    <string name="favorites_delete_summary">Remove all favorites except the current weather location?</string>
-    <string name="actionbar_textinput_title">Enter place here:</string>
+    <string name="favorites_cleared">Favorite removed.</string>
+    <string name="favorites_delete_title">Remove favourite</string>
+    <!-- TASK-62: per-item confirmation; %1$s is the station name. -->
+    <string name="favorites_delete_summary">Remove %1$s from favourites?</string>
+    <string name="a11y_remove_favorite" tools:ignore="MissingTranslation">Remove from favourites</string>
+    <string name="picker_section_favourites" tools:ignore="MissingTranslation">★ FAVOURITES</string>
+    <string name="picker_section_stations" tools:ignore="MissingTranslation">ALL STATIONS / AREAS</string>
+    <!-- TASK-62: this is now the field's hint, not a separate caption label. -->
+    <string name="actionbar_textinput_title">Search stations or places</string>
     <string name="actionbar_textinput_hint">Try country specific notations</string>
     <string name="weathercode_UNKNOWN">unknown</string>
     <string name="weathercode_SLIGHT_OR_MODERATE_THUNDERSTORM_WITH_RAIN_OR_SNOW">thunderstorm</string>

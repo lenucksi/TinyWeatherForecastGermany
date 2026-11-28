@@ -80,8 +80,8 @@ public class MainScreenAccessibilityTest {
 
     /** Icon-only controls: they need a spoken name (not @null) and a keyboard focusable view. */
     private static final String[] NAMED_CONTROLS = {
-            "main_reset_favorites", "main_overview_chart", "main_overviewchart_legend",
-            "actionbar_search_icon", "fcitem_forecastbar", "fcitem_warningsymbol",
+            "main_overview_chart", "main_overviewchart_legend", "actionbar_textview",
+            "fcitem_forecastbar", "fcitem_warningsymbol",
             "warning_item_shareicon", "closeicon_map", "textforecasts_circlefloat",
             "dl_chart"
     };
@@ -117,19 +117,17 @@ public class MainScreenAccessibilityTest {
         assertEquals("@string/legend_open", found.get("main_overview_chart"));
         assertEquals("@string/legend_open", found.get("main_overviewchart_legend"));
         assertEquals("@string/a11y_forecast_bar", found.get("fcitem_forecastbar"));
-        assertEquals("@string/a11y_reset_favorites", found.get("main_reset_favorites"));
-        assertEquals("@string/a11y_search", found.get("actionbar_search_icon"));
+        assertEquals("@string/a11y_search", found.get("actionbar_textview"));
     }
 
     @Test
     public void interactiveTargetsAreAtLeast48dp() throws Exception {
         // id -> attribute that carries the minimum touch size.
         String[][] targets = {
-                {"main_reset_favorites", "minWidth"}, {"main_reset_favorites", "minHeight"},
+                {"main_overviewchart_legend", "minWidth"}, {"main_overviewchart_legend", "minHeight"},
                 {"main_overviewchart_legend", "layout_width"}, {"main_overviewchart_legend", "layout_height"},
                 {"cancel_gps", "layout_height"}, {"cancel_gps", "minHeight"},
                 {"main_nodata_button", "minHeight"},
-                {"actionbar_search_icon", "minWidth"}, {"actionbar_search_icon", "minHeight"},
                 {"actionbar_textview", "minHeight"},
                 {"warning_item_shareicon", "layout_width"}, {"warning_item_shareicon", "layout_height"},
                 {"textforecasts_circlefloat", "minWidth"}, {"textforecasts_circlefloat", "minHeight"},
@@ -180,19 +178,32 @@ public class MainScreenAccessibilityTest {
 
     @Test
     public void keyboardFocusOrderIsDeclaredOnMainScreens() throws Exception {
-        assertFocus("layout/activity_main.xml", "stations_spinner", "nextFocusForward", "@id/main_reset_favorites");
-        // TASK-61: the legend info icon now lives beside the X in the control row, so
-        // keyboard focus follows the visual order: X -> info -> chart -> list.
-        assertFocus("layout/activity_main.xml", "main_reset_favorites", "nextFocusForward", "@id/main_overviewchart_legend");
+        // TASK-62: the in-page spinner/delete-X row is gone; focus now runs from the
+        // cancel-GPS button straight to the header legend, then chart, then the list.
+        assertFocus("layout/activity_main.xml", "cancel_gps", "nextFocusForward", "@id/main_overviewchart_legend");
         assertFocus("layout/activity_main.xml", "main_overviewchart_legend", "nextFocusForward", "@id/main_overview_chart");
         assertFocus("layout/activity_main.xml", "main_overview_chart", "nextFocusForward", "@id/main_listview");
-        assertFocus("layout-w600dp-land/activity_main.xml", "main_reset_favorites", "nextFocusForward", "@id/main_overviewchart_legend");
+        assertFocus("layout-w600dp-land/activity_main.xml", "cancel_gps", "nextFocusForward", "@id/main_overviewchart_legend");
         assertFocus("layout-w600dp-land/activity_main.xml", "main_overviewchart_legend", "nextFocusRight", "@id/main_overview_chart");
         assertFocus("layout-w600dp-land/activity_main.xml", "main_overview_chart", "nextFocusRight", "@id/main_listview");
-        assertFocus("layout/actionbar.xml", "actionbar_textview", "nextFocusForward", "@id/actionbar_search_icon");
-        assertFocus("layout/actionbar.xml", "actionbar_search_icon", "nextFocusForward", "@id/actionbar_textview");
         assertFocus("layout/activity_overviewchart_legend.xml", "legend_scrollview", "nextFocusForward", "@id/legend_button_back");
         assertFocus("layout/activity_overviewchart_legend.xml", "legend_button_back", "nextFocusUp", "@id/legend_scrollview");
+    }
+
+    @Test
+    public void actionBarFieldIsTheSingleStationControl() throws Exception {
+        String actionBar = read("src/main/res/layout/actionbar.xml");
+        // no magnifier icon and no separate "Enter place here" caption view
+        assertFalse(actionBar.contains("@+id/actionbar_search_icon"));
+        assertFalse(actionBar.contains("@+id/actionbar_text\""));
+        Element field = viewWithId("src/main/res/layout/actionbar.xml", "actionbar_textview");
+        assertEquals("layout/actionbar.xml: real hint", "@string/actionbar_textinput_title",
+                attr(field, "hint"));
+        assertEquals("layout/actionbar.xml: spoken station-search name", "@string/a11y_search",
+                attr(field, "contentDescription"));
+        assertEquals("layout/actionbar.xml: dropdown chevron", "?attr/ic_keyboard_arrow_down",
+                attr(field, "drawableEnd"));
+        assertEquals("layout/actionbar.xml: 48dp target", "48dp", attr(field, "minHeight"));
     }
 
     @Test

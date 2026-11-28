@@ -19,60 +19,35 @@
  along with this program.  If not, see <http://www.gnu.org/licenses/>.
 -->
 
+<!-- TASK-62: the action bar holds ONE station control. The home icon is rendered by
+     the system ActionBar to the left of this custom view; the refresh/map icons and
+     the overflow sit to its right. No magnifier and no separate caption label:
+     typing filters the dropdown and Enter performs the search. -->
 <RelativeLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/actionbar_relativmasterlayout"
     android:layout_height="match_parent"
-    android:layout_width="match_parent"
-    android:orientation="horizontal">
+    android:layout_width="match_parent">
 
-    <ImageView android:contentDescription="@string/a11y_search"
-        android:id="@+id/actionbar_search_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        android:minWidth="48dp"
-        android:minHeight="48dp"
-        android:focusable="true"
-        android:layout_alignParentRight="true"
-        android:gravity="center"
-        android:nextFocusLeft="@id/actionbar_textview"
-        android:nextFocusForward="@id/actionbar_textview"
-        android:src="?attr/ic_search"/>
-
-    <LinearLayout
-        android:id="@+id/actionbar_linearinputlayout"
+    <de.kaffeemitkoffein.tinyweatherforecastgermany.StationPickerEditText
+        android:id="@+id/actionbar_textview"
         android:layout_height="match_parent"
         android:layout_width="match_parent"
-        android:layout_alignParentLeft="true"
-        android:layout_toLeftOf="@id/actionbar_search_icon"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/actionbar_text"
-            android:layout_height="wrap_content"
-            android:layout_width="match_parent"
-            android:textSize="@dimen/fcmain_textsize_medium"
-            android:textColor="?attr/colorText"
-            android:text="@string/actionbar_textinput_title" />
-
-        <AutoCompleteTextView
-            android:id="@+id/actionbar_textview"
-            android:layout_height="match_parent"
-            android:layout_width="match_parent"
-            android:background="?attr/colorPrimary"
-            android:layout_marginBottom="2dp"
-            android:inputType="text"
-            android:singleLine="true"
-            android:minHeight="48dp"
-            android:nextFocusRight="@id/actionbar_search_icon"
-            android:nextFocusForward="@id/actionbar_search_icon"
-            android:completionHint="@string/actionbar_textinput_hint"
-            android:textColor="?attr/colorTextLight"
-            android:completionHintView="@layout/autocompletetextview_hint"
-            android:text=""/>
-
-    </LinearLayout>
+        android:minHeight="48dp"
+        android:background="?attr/colorPrimary"
+        android:contentDescription="@string/a11y_search"
+        android:hint="@string/actionbar_textinput_title"
+        android:textColorHint="?attr/colorTextDark"
+        android:inputType="text"
+        android:imeOptions="actionSearch"
+        android:singleLine="true"
+        android:completionHint="@string/actionbar_textinput_hint"
+        android:completionHintView="@layout/autocompletetextview_hint"
+        android:drawableEnd="?attr/ic_keyboard_arrow_down"
+        android:drawableTint="?attr/colorTextLight"
+        android:drawablePadding="4dp"
+        android:textColor="?attr/colorTextLight"
+        android:textSize="@dimen/fcmain_textsize_medium"
+        android:text=""/>
 
 </RelativeLayout>
-
-

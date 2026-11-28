@@ -504,7 +504,7 @@
     <string name="network_timeout">tidsgränsen för internetanslutningen överskreds.</string>
     <string name="issued">utfärdad</string>
     <string name="favorites_delete_title">Ta bort favoriter</string>
-    <string name="favorites_delete_summary">Ta bort alla favoriter utom den aktuella väderplatsen?</string>
+    <string name="favorites_delete_summary">Ta bort %1$s från favoriterna?</string>
     <string name="preference_sync_warnings_title">Synkronisera varningar</string>
     <string name="preference_sync_warnings_summary">Uppdatera vädervarningarna regelbundet.</string>
     <string name="preference_sync_textforecasts_title">Synkronisera texter</string>

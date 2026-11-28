@@ -457,7 +457,7 @@
     <string name="preference_sync_weather_title">Sincronizar el tiempo</string>
     <string name="clockwidget_description_detailed">Información meteorológica detallada para hoy con fecha, reloj y despertador.</string>
     <string name="favorites_delete_title">Borrar favoritos</string>
-    <string name="favorites_delete_summary">¿Quitar todos los favoritos excepto la ubicación meteorológica actual?</string>
+    <string name="favorites_delete_summary">¿Quitar %1$s de los favoritos?</string>
     <string name="preference_sync_warnings_title">Avisos de sincronización</string>
     <string name="sync_enable_notice">Haga clic aquí para activar la sincronización para %1$s.</string>
     <string name="battery_title">Optimización de la batería</string>

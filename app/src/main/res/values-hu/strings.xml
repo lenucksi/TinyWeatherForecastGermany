@@ -495,7 +495,7 @@
     <string name="preference_missingBackgroundLocationPermission_title">Hiányzó engedély</string>
     <string name="preference_missingBackgroundLocationPermission_summary">Jelenleg az alkalmazás nem tud hozzáférni a helyhez a háttérben. Fontolja meg ennek az engedélynek a megadását, vagy kapcsolja ki a rendszeres helyellenőrzést.</string>
     <string name="favorites_delete_title">Kedvencek törlése</string>
-    <string name="favorites_delete_summary">Eltávolítja az összes kedvencet, a jelenlegi időjárási hely kivételével?</string>
+    <string name="favorites_delete_summary">%1$s eltávolítása a kedvencekből?</string>
     <string name="preference_sync_warnings_title">Szinkronizálási figyelmeztetések</string>
     <string name="preference_sync_warnings_summary">Időjárás-előrejelzés rendszeres frissítése.</string>
     <string name="preference_sync_textforecasts_title">Szövegek szinkronizálása</string>

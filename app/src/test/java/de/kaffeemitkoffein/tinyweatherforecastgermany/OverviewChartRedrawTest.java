@@ -118,29 +118,37 @@ public class OverviewChartRedrawTest {
     }
 
     @Test
-    public void legendIconSitsBesideResetXInBothOrientations() throws IOException {
+    public void legendIconAnchorsHeaderRowInBothOrientations() throws IOException {
         for (String relative : new String[]{
                 "src/main/res/layout/activity_main.xml",
                 "src/main/res/layout-w600dp-land/activity_main.xml"}) {
             String layout = read(relative);
-            int rowStart = layout.indexOf("android:id=\"@+id/main_spinner_linearlayout\"");
-            assertTrue(relative + ": spinner row missing", rowStart >= 0);
-            int rowEnd = layout.indexOf("</LinearLayout>", rowStart);
-            assertTrue(relative + ": spinner row not closed", rowEnd > rowStart);
-            String row = layout.substring(rowStart, rowEnd);
-            assertTrue(relative + ": legend icon must be inside the X control row",
-                    row.contains("@+id/main_overviewchart_legend"));
-            assertTrue(relative + ": 48dp touch target", row.contains("android:minWidth=\"48dp\"")
-                    && row.contains("android:minHeight=\"48dp\""));
-            // TASK-69: matched pair - X ~20dp glyph (14dp padding), info ~24dp glyph (12dp padding).
-            assertTrue(relative + ": reset X has a fixed 48dp target and 14dp internal padding",
-                    row.contains("android:layout_width=\"48dp\"") && row.contains("android:padding=\"14dp\""));
-            assertTrue(relative + ": legend info has a fixed 48dp target and 12dp internal padding",
-                    row.contains("android:padding=\"12dp\""));
-            assertTrue(relative + ": only the spinner may be weighted so neither icon grows",
-                    row.split("android:layout_weight=", -1).length - 1 == 1);
+            int legendStart = layout.indexOf("android:id=\"@+id/main_overviewchart_legend\"");
+            assertTrue(relative + ": header legend button missing", legendStart >= 0);
+            int legendEnd = layout.indexOf("/>", legendStart);
+            assertTrue(relative + ": header legend button not closed", legendEnd > legendStart);
+            String legend = layout.substring(legendStart, legendEnd);
+            assertTrue(relative + ": legend must anchor the header start",
+                    legend.contains("android:layout_alignParentStart=\"true\""));
+            assertTrue(relative + ": 48dp touch target", legend.contains("android:minWidth=\"48dp\"")
+                    && legend.contains("android:minHeight=\"48dp\""));
+            assertTrue(relative + ": fixed 48dp box and 12dp internal padding",
+                    legend.contains("android:layout_width=\"48dp\"")
+                            && legend.contains("android:layout_height=\"48dp\"")
+                            && legend.contains("android:padding=\"12dp\""));
             assertTrue(relative + ": icon must be tinted for every theme",
-                    row.contains("android:tint=\"?attr/colorText\""));
+                    legend.contains("android:tint=\"?attr/colorText\""));
+            assertTrue(relative + ": icon must be named for TalkBack",
+                    legend.contains("android:contentDescription=\"@string/legend_open\""));
+            assertFalse(relative + ": old region label must be gone",
+                    layout.contains("@+id/main_selectstation_text"));
+            assertFalse(relative + ": old spinner row must be gone",
+                    layout.contains("@+id/main_spinner_linearlayout"));
+            assertFalse(relative + ": old bulk-delete X must be gone",
+                    layout.contains("@+id/main_reset_favorites"));
+            assertTrue(relative + ": chart anchors to the header row",
+                    layout.contains("android:layout_below=\"@id/main_infotext_layout\"")
+                            || layout.contains("android:layout_below=\"@id/main_top_container\""));
             assertFalse(relative + ": icon must not overlay the chart",
                     layout.contains("android:layout_alignTop=\"@id/main_overview_chart\""));
         }

@@ -366,7 +366,7 @@
     <string name="chartwidget_description_detailed">Réamhaisnéis na haimsire do na laethanta amach romhainn mar léaráid.</string>
     <string name="preview_fake_warning_text">SMAOINTE GAOINE</string>
     <string name="favorites_delete_title">Scrios ceanáin</string>
-    <string name="favorites_delete_summary">An bhfuil fonn ort gach rogha a bhaint ach amháin an suíomh aimsire reatha?</string>
+    <string name="favorites_delete_summary">An bhfuil fonn ort %1$s a bhaint as na roghanna?</string>
     <string name="preference_sync_weather_title">Sioncrónaigh aimsir</string>
     <string name="preference_sync_warnings_title">Rabhaidh sioncronaithe</string>
     <string name="preference_sync_warnings_summary">Na rabhaidh aimsire a nuashonrú go rialta.</string>
