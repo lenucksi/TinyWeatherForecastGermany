@@ -141,23 +141,17 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentTop="true">
 
-            <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentTop="true"
-                    android:text="@string/main_selectstation"
-                    android:textColor="?attr/colorText"
-                    android:layout_gravity="left"
-                    android:textSize="@dimen/fcmain_textsize_large"
-                    android:id="@+id/main_selectstation_text"/>
-
+            <!-- Region label and last-update block occupy disjoint horizontal space: the
+                 info block starts after the label and ends at the parent edge. Start/end
+                 keep this mirrored in RTL. -->
             <RelativeLayout
                     android:id="@+id/main_infotext_layout"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentTop="true"
-                    android:layout_alignParentRight="true"
-                    android:layout_gravity="right"
+                    android:layout_alignParentEnd="true"
+                    android:layout_toEndOf="@id/main_selectstation_text"
+                    android:layout_gravity="end"
                     >
 
                 <TextView
@@ -165,8 +159,8 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentTop="true"
-                        android:layout_alignParentRight="true"
-                        android:layout_gravity="right"
+                        android:layout_alignParentEnd="true"
+                        android:layout_gravity="end"
                         android:textColor="?attr/colorText"
                         android:textSize="@dimen/fcmain_textsize_medium"
                         android:text="00:00:00">
@@ -177,14 +171,27 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_below="@id/main_update_time"
-                        android:layout_alignParentRight="true"
-                        android:layout_gravity="right"
+                        android:layout_alignParentEnd="true"
+                        android:layout_gravity="end"
                         android:textColor="?attr/colorText"
                         android:textSize="@dimen/fcmain_textsize_medium"
                         android:text="">
                 </TextView>
 
             </RelativeLayout>
+
+            <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_alignParentTop="true"
+                    android:layout_alignParentStart="true"
+                    android:maxLines="1"
+                    android:ellipsize="end"
+                    android:text="@string/main_selectstation"
+                    android:textColor="?attr/colorText"
+                    android:layout_gravity="start"
+                    android:textSize="@dimen/fcmain_textsize_large"
+                    android:id="@+id/main_selectstation_text"/>
 
             <LinearLayout
                     android:id="@+id/main_spinner_linearlayout"
