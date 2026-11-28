@@ -85,6 +85,9 @@
 
         <!-- styles the actionbar -->
         <item name="android:actionBarStyle">@style/ActionBar_Light</item>
+        <!-- TASK-62: compact action items keep 48dp touch targets but little visual
+             padding, so the unified station field keeps as much width as possible. -->
+        <item name="android:actionButtonStyle">@style/CompactActionButton</item>
         <!-- set the overflow button to a modern burger style -->
         <item name="android:actionOverflowButtonStyle">@style/BurgerIcon_Light</item>
         <!-- styles the settings and the main weather listview/warnings background-->
@@ -108,8 +111,24 @@
         <item name="android:background">@color/colorPrimaryLight_LightTheme</item>
     </style>
 
+    <!-- TASK-62: 48dp touch target, only minimal visual padding around the glyph. -->
+    <style name="CompactActionButton" parent="@android:style/Widget.Holo.ActionButton">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:paddingLeft">3dp</item>
+        <item name="android:paddingRight">3dp</item>
+    </style>
+
     <style name="BurgerIcon_Light" parent="android:style/Widget.Holo.ActionButton.Overflow">
         <item name="android:src">@mipmap/ic_more_vert_black_24dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:paddingLeft">3dp</item>
+        <item name="android:paddingRight">3dp</item>
     </style>
 
     <style name="ListView_Light" parent="@android:style/Widget.ListView">
@@ -217,6 +236,8 @@
 
         <!-- styles the actionbar -->
         <item name="android:actionBarStyle">@style/ActionBar_Dark</item>
+        <!-- TASK-62: compact action items, see CompactActionButton below. -->
+        <item name="android:actionButtonStyle">@style/CompactActionButton</item>
         <!-- set the overflow button to a modern burger style -->
         <item name="android:actionOverflowButtonStyle">@style/BurgerIcon_Dark</item>
         <!-- styles the settings and the main weather listview/warnings background-->
@@ -241,6 +262,12 @@
 
     <style name="BurgerIcon_Dark" parent="android:style/Widget.Holo.ActionButton.Overflow">
         <item name="android:src">@mipmap/ic_more_vert_white_24dp</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:paddingLeft">3dp</item>
+        <item name="android:paddingRight">3dp</item>
     </style>
 
     <style name="ListView_Dark" parent="@android:style/Widget.ListView">

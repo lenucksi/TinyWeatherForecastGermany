@@ -48,8 +48,15 @@
     <string name="largewidget_description">Groß</string>
     <string name="clockwidget_description">Wetter und Zeit</string>
     <string name="station_does_not_exist">Die eingegebene Wetterstation existiert nicht. Wähle eine aus den Vorschlägen aus.</string>
-    <string name="favorites_cleared">Die Favoriten wurden gelöscht.</string>
-    <string name="actionbar_textinput_title">Ort hier eingeben:</string>
+    <string name="favorites_cleared">Favorit entfernt.</string>
+    <string name="favorites_delete_title">Favorit entfernen</string>
+    <!-- TASK-62: per-item confirmation; %1$s is the station name. -->
+    <string name="favorites_delete_summary">%1$s aus den Favoriten entfernen?</string>
+    <string name="a11y_remove_favorite">Aus den Favoriten entfernen</string>
+    <string name="picker_section_favourites">★ FAVORITEN</string>
+    <string name="picker_section_stations">ALLE STATIONEN / GEBIETE</string>
+    <!-- TASK-62: this is now the field's hint, not a separate caption label. -->
+    <string name="actionbar_textinput_title">Stationen oder Orte suchen</string>
     <string name="actionbar_textinput_hint">Versuche länderspezifische Bezeichnungen</string>
     <string name="weathercode_UNKNOWN">unbekannt</string>
     <string name="weathercode_SLIGHT_OR_MODERATE_THUNDERSTORM_WITH_RAIN_OR_SNOW">Gewitter</string>
@@ -493,8 +500,6 @@
     <string name="boldwidget_description_detailed">Eine kompakte Zusammenfassung der wichtigsten Wetterinformationen für heute und die nächsten Tage.</string>
     <string name="classicwidget_description_detailed">Aktuelles Wetter und detaillierte Vorhersage für die nächsten Tage.</string>
     <string name="clockwidget_description_detailed">Detaillierte Wetterinformationen für den heutigen Tag mit Datum, Uhr und Wecker.</string>
-    <string name="favorites_delete_title">Favoriten löschen</string>
-    <string name="favorites_delete_summary">Sollen alle Favoriten entfernt werden, außer der aktuell genutzten Wetterumgebung?</string>
     <string name="preference_category_sync">Synchronisations-Einstellungen</string>
     <string name="chartwidget_description_detailed">Die Wettervorhersage für die nächsten Tage als Diagramm.</string>
     <string name="hours">Stunden</string>

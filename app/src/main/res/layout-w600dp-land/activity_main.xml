@@ -75,7 +75,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="48dp"
                     android:minHeight="48dp"
-                    android:nextFocusForward="@id/stations_spinner"
+                    android:nextFocusForward="@id/main_overviewchart_legend"
                     android:background="?attr/colorPrimary"
                     android:gravity="center"
                     android:layout_gravity="center_vertical"
@@ -150,16 +150,32 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentTop="true">
 
-                <!-- Region label and last-update block occupy disjoint horizontal space: the
-                     info block starts after the label and ends at the parent edge. Start/end
-                     keep this mirrored in RTL. -->
+                <!-- TASK-62: header row - legend button on the left, update/coordinates
+                     on the right. The Region label, spinner and bulk-delete X are gone. -->
+                <ImageView android:id="@+id/main_overviewchart_legend"
+                           android:layout_width="48dp"
+                           android:layout_height="48dp"
+                           android:minWidth="48dp"
+                           android:minHeight="48dp"
+                           android:padding="12dp"
+                           android:focusable="true"
+                           android:layout_alignParentStart="true"
+                           android:layout_alignParentTop="true"
+                           android:gravity="center"
+                           android:nextFocusForward="@id/main_overview_chart"
+                           android:nextFocusRight="@id/main_overview_chart"
+                           android:background="@null"
+                           android:tint="?attr/colorText"
+                           android:src="?attr/ic_info_outline"
+                           android:contentDescription="@string/legend_open"/>
+
                 <RelativeLayout
                         android:id="@+id/main_infotext_layout"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_alignParentTop="true"
                         android:layout_alignParentEnd="true"
-                        android:layout_toEndOf="@id/main_selectstation_text"
+                        android:layout_toEndOf="@id/main_overviewchart_legend"
                         android:layout_gravity="end"
                 >
 
@@ -189,73 +205,6 @@
 
                 </RelativeLayout>
 
-                <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/main_selectstation"
-                        android:layout_alignBottom="@id/main_infotext_layout"
-                        android:layout_alignParentStart="true"
-                        android:maxLines="1"
-                        android:ellipsize="end"
-                        android:textColor="?attr/colorText"
-                        android:layout_gravity="start"
-                        android:textSize="@dimen/fcmain_textsize_large"
-                        android:id="@+id/main_selectstation_text"/>
-
-                <LinearLayout
-                        android:id="@+id/main_spinner_linearlayout"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:weightSum="1"
-                        android:layout_marginLeft="6dp"
-                        android:layout_marginRight="6dp"
-                        android:layout_below="@id/main_infotext_layout">
-
-                    <Spinner android:id="@+id/stations_spinner"
-                             android:layout_width="0dp"
-                             android:layout_weight="1"
-                             android:layout_height="wrap_content"
-                             android:nextFocusForward="@id/main_reset_favorites"
-                             android:nextFocusDown="@id/main_reset_favorites"/>
-
-                    <!-- Both top-right controls are fixed 48dp touch targets; only the spinner
-                         takes the remaining width so neither glyph grows with the screen. -->
-                    <ImageView android:contentDescription="@string/a11y_reset_favorites" android:id="@+id/main_reset_favorites"
-                               android:layout_width="48dp"
-                               android:layout_height="48dp"
-                               android:minWidth="48dp"
-                               android:minHeight="48dp"
-                               android:padding="14dp"
-                               android:focusable="true"
-                               android:layout_gravity="center"
-                               android:gravity="center"
-                               android:nextFocusForward="@id/main_overviewchart_legend"
-                               android:nextFocusDown="@id/main_overviewchart_legend"
-                               android:tint="?attr/colorText"
-                               android:src="?attr/ic_highlight_off"/>
-
-                    <!-- Legend info next to the reset-favorites X, never over chart data.
-                         48dp touch target, 12dp internal padding leaves a ~24dp glyph,
-                         just larger than the X so the pair reads as balanced. -->
-                    <ImageView android:id="@+id/main_overviewchart_legend"
-                               android:layout_width="48dp"
-                               android:layout_height="48dp"
-                               android:minWidth="48dp"
-                               android:minHeight="48dp"
-                               android:padding="12dp"
-                               android:focusable="true"
-                               android:layout_gravity="center"
-                               android:gravity="center"
-                               android:nextFocusUp="@id/main_reset_favorites"
-                               android:nextFocusForward="@id/main_overview_chart"
-                               android:nextFocusRight="@id/main_overview_chart"
-                               android:background="@null"
-                               android:tint="?attr/colorText"
-                               android:src="?attr/ic_info_outline"
-                               android:contentDescription="@string/legend_open"/>
-                </LinearLayout>
-
             </RelativeLayout>
 
             <ImageView android:contentDescription="@string/legend_open"
@@ -263,6 +212,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
                     android:layout_below="@id/main_top_container"
+                    android:layout_marginTop="8dp"
                     android:layout_above="@id/main_dwd_notice_text"
                     android:focusable="true"
                     android:nextFocusUp="@id/main_overviewchart_legend"

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+ This file is part of TinyWeatherForecastGermany.
+
+ Copyright (c) 2026 Pawel Dube
+
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, either version 3 of the License, or
+ (at your option) any later version.
+
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+
+ You should have received a copy of the GNU General Public License
+ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+-->
+
+<!-- TASK-62: one dropdown row. Favourites keep their own 48dp delete affordance;
+     plain stations/areas only show the text. The row itself stays a 48dp target. -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:orientation="horizontal"
+    android:background="?attr/colorPrimary"
+    android:gravity="center_vertical">
+
+    <TextView
+        android:id="@+id/dropdown_textitem"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:minHeight="48dp"
+        android:gravity="start|center_vertical"
+        android:paddingStart="6dp"
+        android:paddingEnd="2dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="?attr/colorText"
+        android:textSize="@dimen/fcmain_textsize_medium"/>
+
+    <ImageButton
+        android:id="@+id/favorite_delete"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:minWidth="48dp"
+        android:minHeight="48dp"
+        android:padding="14dp"
+        android:background="?attr/colorPrimary"
+        android:contentDescription="@string/a11y_remove_favorite"
+        android:src="?attr/ic_highlight_off"
+        android:tint="?attr/colorText"
+        android:visibility="gone"/>
+
+</LinearLayout>

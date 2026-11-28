@@ -30,6 +30,7 @@ import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
+import android.graphics.Paint;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
@@ -90,11 +91,21 @@ public class MainActivity extends Activity {
     Context context;
     StationsManager stationsManager;
     StationFavorites stationFavorites;
-    Spinner spinner;
     ProgressBar progressBar;
     ListView weatherList;
     AutoCompleteTextView autoCompleteTextView;
+    StationPickerAdapter stationPickerAdapter;
     StationSearchEngine stationSearchEngine;
+
+    /**
+     * TASK-62: equivalent of the old user_touched_spinner guard. The former Spinner
+     * fired onItemSelected when setAdapter() laid it out, which switched station on app
+     * start. The unified picker only switches when a row is clicked by the user, so all
+     * programmatic text/adapter updates set this flag and cannot trigger a station switch.
+     */
+    private boolean programmaticPickerUpdate = false;
+    /** True while the field displays the active station instead of user input. */
+    private boolean pickerShowsCurrentStation = false;
     RelativeLayout noDataContainer;
 
     CurrentWeatherInfo weatherCard;
@@ -169,40 +180,99 @@ public class MainActivity extends Activity {
         }
     };
 
+    /** Clear the field after a programmatic change; never treat it as a user selection. */
+    private void resetPickerField(){
+        if (autoCompleteTextView==null){
+            return;
+        }
+        programmaticPickerUpdate = true;
+        pickerShowsCurrentStation = false;
+        autoCompleteTextView.setText("");
+        autoCompleteTextView.clearListSelection();
+        autoCompleteTextView.post(new Runnable() {
+            @Override
+            public void run() {
+                programmaticPickerUpdate = false;
+            }
+        });
+    }
+
+    private void hidePickerKeyboard(View view){
+        try {
+            InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+            if (autoCompleteTextView!=null){
+                imm.hideSoftInputFromWindow(autoCompleteTextView.getWindowToken(),0);
+            }
+            if (view!=null){
+                imm.hideSoftInputFromWindow(view.getWindowToken(),0);
+            }
+        } catch (Exception e){
+            PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.WARN,"Warning: hiding soft keyboard failed.");
+        }
+    }
+
+    /** TASK-62: the field text is the current station + a chevron until it is focused. */
+    private String pickerFieldText(){
+        if (autoCompleteTextView==null){
+            return "";
+        }
+        String text = autoCompleteTextView.getText().toString();
+        int chevron = text.indexOf('\u25be');
+        if (chevron>=0){
+            text = text.substring(0,chevron).trim();
+        }
+        return text;
+    }
+
+    /** Selection by CLICK on a row - stations/areas resolve via their description. */
+    private void selectStationFromDescription(String station_description, View view){
+        Weather.WeatherLocation newLocation = stationsManager.getLocationFromDescription(station_description);
+        if (newLocation != null) {
+            if ((!WeatherSettings.getSetStationLocation(context).equals(newLocation)) && (last_updateweathercall + 3000 < Calendar.getInstance().getTimeInMillis())) {
+                newWeatherRegionSelected(newLocation);
+                resetPickerField();
+                hidePickerKeyboard(view);
+            }
+        } else {
+            final ArrayList<Weather.WeatherLocation> stations = stationsManager.getStations();
+            Location startLocation = stationSearchEngine.getCentroidLocationFromArea(station_description);
+            if (startLocation!=null){
+                calcualateClosestStations(stations,startLocation);
+            } else {
+                try {
+                    Toast.makeText(getApplicationContext(),getApplicationContext().getResources().getText(R.string.station_does_not_exist),Toast.LENGTH_LONG).show();
+                } catch (Exception e){
+                    PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.ERR,"Error: station does not exist.");
+                }
+            }
+        }
+    }
+
+    /** Selection by CLICK on a row: favourites directly, stations via description. */
+    private void selectPickerEntry(StationPickerAdapter.Entry entry, View view){
+        // TASK-62: no programmatic layout pass may select a station.
+        if ((entry==null) || entry.section || programmaticPickerUpdate){
+            return;
+        }
+        if (entry.isFavorite()){
+            // Favourites are real locations, so they do not need description lookup.
+            if ((!WeatherSettings.getSetStationLocation(context).equals(entry.favorite)) &&
+                    (last_updateweathercall + 3000 < Calendar.getInstance().getTimeInMillis())){
+                newWeatherRegionSelected(entry.favorite);
+                resetPickerField();
+                hidePickerKeyboard(view);
+            }
+        } else {
+            selectStationFromDescription(entry.description,view);
+        }
+    }
+
     final AdapterView.OnItemClickListener clickListener = new AdapterView.OnItemClickListener() {
         @Override
         public void onItemClick(AdapterView<?> adapterView, View view, int pos, long id) {
-            // weather settings must be read at the time of selection!
-            TextView tv = (TextView) view.findViewById(R.id.dropdown_textitem);
-            String station_description = tv.getText().toString();
-            Weather.WeatherLocation newLocation = stationsManager.getLocationFromDescription(station_description);
-            if (newLocation != null) {
-                if ((!WeatherSettings.getSetStationLocation(context).equals(newLocation)) && (last_updateweathercall + 3000 < Calendar.getInstance().getTimeInMillis())) {
-                    newWeatherRegionSelected(stationsManager.getLocationFromDescription(station_description));
-                    if (autoCompleteTextView != null) {
-                        autoCompleteTextView.setText("");
-                        autoCompleteTextView.clearListSelection();
-                    }
-                    try{
-                        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                        imm.hideSoftInputFromWindow(autoCompleteTextView.getWindowToken(),0);
-                        imm.hideSoftInputFromWindow(view.getWindowToken(),0);
-                    } catch (Exception e){
-                        PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.WARN,"Warning: hiding soft keyboard failed.");
-                    }
-                }
-            } else {
-                final ArrayList<Weather.WeatherLocation> stations = stationsManager.getStations();
-                Location startLocation = stationSearchEngine.getCentroidLocationFromArea(station_description);
-                if (startLocation!=null){
-                    calcualateClosestStations(stations,startLocation);
-                } else {
-                    try {
-                        Toast.makeText(getApplicationContext(),getApplicationContext().getResources().getText(R.string.station_does_not_exist),Toast.LENGTH_LONG).show();
-                    } catch (Exception e){
-                        PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.ERR,"Error: station does not exist.");
-                    }
-                }
+            Object item = adapterView.getAdapter().getItem(pos);
+            if (item instanceof StationPickerAdapter.Entry){
+                selectPickerEntry((StationPickerAdapter.Entry) item,view);
             }
         }
     };
@@ -260,35 +330,10 @@ public class MainActivity extends Activity {
         }
     };
 
+    /** TASK-62: Enter performs the search directly - there is no magnifier button. */
     private void performTextSearch(){
-        String station_description = autoCompleteTextView.getText().toString();
-        Weather.WeatherLocation newLocation = stationsManager.getLocationFromDescription(station_description);
-        if (newLocation!=null){
-            if (!WeatherSettings.getSetStationLocation(context).equals(newLocation)){
-                newWeatherRegionSelected(stationsManager.getLocationFromDescription(station_description));
-            }
-        } else {
-            final ArrayList<Weather.WeatherLocation> stations = stationsManager.getStations();
-            Location startLocation = stationSearchEngine.getCentroidLocationFromArea(station_description);
-            if (startLocation!=null){
-                calcualateClosestStations(stations,startLocation);
-            } else {
-                try {
-                    Toast.makeText(getApplicationContext(),getApplicationContext().getResources().getText(R.string.station_does_not_exist),Toast.LENGTH_LONG).show();
-                } catch (Exception e){
-                    PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.ERR,"Error: station does not exist.");
-                }
-            }
-        }
+        selectStationFromDescription(pickerFieldText(),null);
     }
-
-
-    final View.OnClickListener searchListener = new View.OnClickListener() {
-        @Override
-        public void onClick(View view) {
-            performTextSearch();
-        }
-    };
 
     final View.OnKeyListener searchOnEnterListener = new View.OnKeyListener() {
         @Override
@@ -382,6 +427,9 @@ public class MainActivity extends Activity {
             }, Math.round(estimatedAdapterLayoutTimeMillis));
         }
         updateAppViews(weatherCard);
+        // TASK-62: the field always shows the station that is currently in use, even
+        // when the station was changed in the background or by another activity.
+        showCurrentStation();
         super.onResume();
     }
 
@@ -538,7 +586,6 @@ public class MainActivity extends Activity {
             weatherList = (ListView) findViewById(R.id.main_listview);
             progressBar = (ProgressBar) findViewById(R.id.main_progressbar);
             stationsManager = new StationsManager(context);
-            autoCompleteTextView = (AutoCompleteTextView) findViewById(R.id.actionbar_textview);
             // disable log to logcat if release is not a userdebug
             disableLogToLogcatIfNotUserDebug();
             // force a database access at the beginning to check for a needed database upgrade
@@ -555,6 +602,10 @@ public class MainActivity extends Activity {
             ActionBar actionBar = getActionBar();
             actionBar.setCustomView(R.layout.actionbar);
             actionBar.setDisplayOptions(ActionBar.DISPLAY_SHOW_CUSTOM|ActionBar.DISPLAY_SHOW_HOME);
+            // TASK-62: the action-bar field is the only station control. It is found
+            // after the custom view is attached, then wired once for the whole activity.
+            autoCompleteTextView = (AutoCompleteTextView) findViewById(R.id.actionbar_textview);
+            wireStationPicker();
             // check for update procedures if not first install
             if ((WeatherSettings.getLastAppVersionCode(context) != BuildConfig.VERSION_CODE) &&
                     (WeatherSettings.getLastAppVersionCode(context)>WeatherSettings.PREF_LAST_VERSION_CODE_DEFAULT)){
@@ -623,11 +674,11 @@ public class MainActivity extends Activity {
                 executor.execute(new Runnable() {
                     @Override
                     public void run() {
-                        loadStationsSpinner();
+                        loadStationPicker();
                     }
                 });
             } catch (Exception e){
-                PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.ERR,"Error loading StationSpinner!");
+                PrivateLog.log(context,PrivateLog.MAIN,PrivateLog.ERR,"Error loading station picker!");
             }
             RelativeLayout infoTextLayout = (RelativeLayout) findViewById(R.id.main_infotext_layout);
             infoTextLayout.setOnLongClickListener(infoTextClickListener);
@@ -643,31 +694,8 @@ public class MainActivity extends Activity {
             getApplication().registerActivityLifecycleCallbacks(weatherLocationManager);
             weatherLocationManager.setView((RelativeLayout) findViewById(R.id.gps_progress_holder));
             weatherLocationManager.registerCancelButton((Button) findViewById(R.id.cancel_gps));
-            // register view to clear favorites
-            ImageView reset_favorites_imageview = (ImageView) findViewById(R.id.main_reset_favorites);
-            if (reset_favorites_imageview!=null){
-                reset_favorites_imageview.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View view) {
-                        askDialog(thisActivity,
-                                WeatherIcons.getIconResource(context, WeatherIcons.IC_INFO_OUTLINE),
-                                getResources().getString(R.string.favorites_delete_title),
-                                new String[]{getResources().getString(R.string.favorites_delete_summary)},
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface dialogInterface, int i) {
-                                        clearFavorites();
-                                        runOnUiThread(new Runnable() {
-                                            @Override
-                                            public void run() {
-                                                Toast.makeText(context,getApplicationContext().getResources().getString(R.string.favorites_cleared),Toast.LENGTH_LONG).show();
-                                            }
-                                        });
-                                    }
-                                });
-                    }
-                });
-            }
+            // TASK-62: bulk "delete all favourites" was removed. Per-item delete lives in
+            // StationPickerAdapter, with a confirmation in askDialog() below.
             // check if a geo intent was sent
             Location intentLocation = getLocationForGeoIntent(getIntent());
             if (intentLocation!=null){
@@ -917,21 +945,19 @@ public class MainActivity extends Activity {
             executor.execute(new Runnable() {
                 @Override
                 public void run() {
-                    addToSpinner(weatherLocation);
-                    if (autoCompleteTextView!=null) {
-                        runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    autoCompleteTextView.setText("");
-                                    autoCompleteTextView.clearListSelection();
-                                } catch (Exception e) {
-                                    PrivateLog.log(context, PrivateLog.MAIN, PrivateLog.ERR, "unable to clear autoCompleteTextView");
-                                }
+                    // prepend the new station to the favourites, then redraw the picker
+                    // with the new active station (the old one becomes deletable).
+                    addToFavourites(weatherLocation);
+                    runOnUiThread(new Runnable() {
+                        @Override
+                        public void run() {
+                            try {
+                                showCurrentStation();
+                            } catch (Exception e) {
+                                PrivateLog.log(context, PrivateLog.MAIN, PrivateLog.ERR, "unable to update station field");
                             }
-                        });
-                    }
-                    // loadCurrentWeather();
+                        }
+                    });
                 }
             });
             // check if we have good data in place
@@ -994,42 +1020,251 @@ public class MainActivity extends Activity {
     }
 
 
-    private void loadStationsSpinner() {
-        // spinner code
-        spinner = (Spinner) findViewById(R.id.stations_spinner);
+    private void loadStationPicker(){
         if (stationFavorites==null){
             stationFavorites = new StationFavorites(context);
         }
-        // check if alternate description exists, and find it if not.
-        final ArrayList<Weather.WeatherLocation> spinnerItems = StationFavorites.getFavorites(context);
-        final ArrayList<String> spinnerDescriptions = Weather.WeatherLocation.getDescriptions(context,spinnerItems);
-        final ArrayAdapter<String> spinnerArrayAdapter = new ArrayAdapter<String>(this, R.layout.custom_spinner_item, spinnerDescriptions);
-        spinnerArrayAdapter.setDropDownViewResource(R.layout.custom_spinner_item);
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
-                spinner.setAdapter(spinnerArrayAdapter);
+                installPickerAdapter();
+                showCurrentStation();
             }
         });
-        // for the spinner
-        final SpinnerListener spinnerListener = new SpinnerListener() {
-            @Override
-            public void handleItemSelected(AdapterView<?> adapterView, View view, int pos, long l) {
-                // the items in the spinner have the same numbering as in the spinnerItems arraylist.
-                if (pos<spinnerItems.size()){
-                    Weather.WeatherLocation weatherLocation = spinnerItems.get(pos);
-                    // override time with new selection time to make this entry most recent
-                    weatherLocation.time = Calendar.getInstance().getTimeInMillis();
-                    newWeatherRegionSelected(weatherLocation);
-                    super.handleItemSelected(adapterView, view, pos, l);
-                }
-            }
-        };
-        spinner.setOnItemSelectedListener(spinnerListener);
-        spinner.setOnTouchListener(spinnerListener);
     }
 
-    private void addToSpinner(Weather.WeatherLocation weatherLocation){
+    /** Listeners are attached once; the adapter itself is (re)installed as data arrives. */
+    private void wireStationPicker(){
+        if (autoCompleteTextView==null){
+            autoCompleteTextView = (AutoCompleteTextView) findViewById(R.id.actionbar_textview);
+        }
+        if (autoCompleteTextView==null){
+            return;
+        }
+        autoCompleteTextView.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        autoCompleteTextView.setThreshold(1);
+        autoCompleteTextView.setDropDownWidth(ViewGroup.LayoutParams.MATCH_PARENT);
+        autoCompleteTextView.setCompletionHint(getResources().getString(R.string.actionbar_textinput_hint));
+        autoCompleteTextView.setOnItemClickListener(clickListener);
+        autoCompleteTextView.setOnKeyListener(searchOnEnterListener);
+        // TASK-62 (feedback): grow/shrink the station text so it fills ~90% of the
+        // available field width, clamped to 16-28sp for short and long names alike.
+        autoCompleteTextView.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+                fitPickerFieldText(editable);
+            }
+        });
+        autoCompleteTextView.post(new Runnable() {
+            @Override
+            public void run() {
+                fitPickerFieldText(autoCompleteTextView.getText());
+            }
+        });
+        // The action bar custom view settles to its final width after the first
+        // layout pass; re-fit then so long station names are never clipped.
+        autoCompleteTextView.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int left, int top, int right, int bottom,
+                                       int oldLeft, int oldTop, int oldRight, int oldBottom) {
+                if ((right-left)!=(oldRight-oldLeft)){
+                    fitPickerFieldText(autoCompleteTextView.getText());
+                }
+            }
+        });
+        // Tapping the field (with or without focus) reveals favourites + all stations.
+        autoCompleteTextView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                openPickerDropdown();
+            }
+        });
+        autoCompleteTextView.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override
+            public void onFocusChange(View view, boolean hasFocus) {
+                if (hasFocus){
+                    openPickerDropdown();
+                } else if (autoCompleteTextView.getText().length()==0){
+                    showCurrentStation();
+                }
+            }
+        });
+    }
+
+    /** Fit the current field content into ~90% of the usable width (16-28sp). */
+    private void fitPickerFieldText(final CharSequence text){
+        if (autoCompleteTextView==null){
+            return;
+        }
+        int width = autoCompleteTextView.getWidth();
+        if (width<=0){
+            autoCompleteTextView.post(new Runnable() {
+                @Override
+                public void run() {
+                    if (autoCompleteTextView!=null){
+                        fitPickerFieldText(autoCompleteTextView.getText());
+                    }
+                }
+            });
+            return;
+        }
+        DisplayMetrics metrics = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getMetrics(metrics);
+        float minSp = 16f;
+        float maxSp = 28f;
+        int reserved = autoCompleteTextView.getPaddingLeft()+autoCompleteTextView.getPaddingRight();
+        Drawable[] compounds = autoCompleteTextView.getCompoundDrawables();
+        if ((compounds!=null) && (compounds[2]!=null)){
+            reserved += compounds[2].getIntrinsicWidth();
+            reserved += Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP,4f,metrics));
+        }
+        float available = width-reserved;
+        if (available<=0){
+            return;
+        }
+        Paint paint = autoCompleteTextView.getPaint();
+        String content = text==null ? "" : text.toString();
+        float target = available*0.9f;
+        // Largest size that still fits ~90% of the field; short names reach 28sp,
+        // long names stay readable at the 16sp floor instead of being clipped.
+        float lo = minSp;
+        float hi = maxSp;
+        float best = minSp;
+        for (int i=0; i<7; i++){
+            float mid = (lo+hi)/2f;
+            paint.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP,mid,metrics));
+            if (paint.measureText(content)<=target){
+                best = mid;
+                lo = mid;
+            } else {
+                hi = mid;
+            }
+        }
+        autoCompleteTextView.setTextSize(TypedValue.COMPLEX_UNIT_SP,best);
+    }
+
+    private boolean showsCurrentStation(){
+        return pickerShowsCurrentStation;
+    }
+
+    private void openPickerDropdown(){
+        if (autoCompleteTextView==null){
+            return;
+        }
+        if (showsCurrentStation()){
+            resetPickerField();
+            // Clearing the station text re-runs the adapter filter asynchronously;
+            // show again once those results are published so the first tap already
+            // reveals the pinned favourites and all stations.
+            autoCompleteTextView.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    autoCompleteTextView.showDropDown();
+                }
+            },250);
+        }
+        autoCompleteTextView.post(new Runnable() {
+            @Override
+            public void run() {
+                autoCompleteTextView.showDropDown();
+            }
+        });
+    }
+
+    /** Show the active station in a distinct colour, followed by the ▾ affordance. */
+    private void showCurrentStation(){
+        if (autoCompleteTextView==null){
+            autoCompleteTextView = (AutoCompleteTextView) findViewById(R.id.actionbar_textview);
+        }
+        if (autoCompleteTextView==null){
+            return;
+        }
+        Weather.WeatherLocation currentStation = WeatherSettings.getSetStationLocation(context);
+        if (currentStation==null){
+            return;
+        }
+        // The ▾ affordance is the field's drawableEnd; only the station name is text.
+        String display = currentStation.getDescription(context);
+        SpannableString spannable = new SpannableString(display);
+        int color;
+        TypedValue typedValue = new TypedValue();
+        if (getTheme().resolveAttribute(R.attr.colorAccent,typedValue,true)){
+            color = typedValue.data;
+        } else {
+            color = Color.parseColor("#ffffff");
+        }
+        spannable.setSpan(new ForegroundColorSpan(color),0,spannable.length(),Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+        programmaticPickerUpdate = true;
+        pickerShowsCurrentStation = true;
+        autoCompleteTextView.setText(spannable);
+        autoCompleteTextView.post(new Runnable() {
+            @Override
+            public void run() {
+                programmaticPickerUpdate = false;
+            }
+        });
+    }
+
+    /** Favourites first, then all stations/areas; active station is protected in-row. */
+    private void installPickerAdapter(){
+        if (autoCompleteTextView==null){
+            autoCompleteTextView = (AutoCompleteTextView) findViewById(R.id.actionbar_textview);
+        }
+        if (autoCompleteTextView==null){
+            return;
+        }
+        if (stationFavorites==null){
+            stationFavorites = new StationFavorites(context);
+        }
+        ArrayList<String> allEntries = new ArrayList<String>();
+        if ((stationSearchEngine!=null) && (stationSearchEngine.entries!=null)){
+            allEntries.addAll(stationSearchEngine.entries);
+        }
+        Weather.WeatherLocation currentStation = WeatherSettings.getSetStationLocation(context);
+        stationPickerAdapter = new StationPickerAdapter(context,stationFavorites.favorites,allEntries,
+                currentStation==null? null : currentStation.getName(),
+                new StationPickerAdapter.DeleteRequest() {
+                    @Override
+                    public void onDeleteFavorite(final Weather.WeatherLocation favorite) {
+                        final String stationName = favorite.getDescription(context);
+                        askDialog(thisActivity,
+                                WeatherIcons.getIconResource(context, WeatherIcons.IC_INFO_OUTLINE),
+                                getResources().getString(R.string.favorites_delete_title),
+                                new String[]{getResources().getString(R.string.favorites_delete_summary,stationName)},
+                                new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialogInterface, int i) {
+                                        stationFavorites.removeFavorite(favorite);
+                                        runOnUiThread(new Runnable() {
+                                            @Override
+                                            public void run() {
+                                                installPickerAdapter();
+                                                Toast.makeText(context,getResources().getString(R.string.favorites_cleared),Toast.LENGTH_LONG).show();
+                                            }
+                                        });
+                                    }
+                                });
+                    }
+                });
+        stationPickerAdapter.setItemClick(new StationPickerAdapter.ItemClick() {
+            @Override
+            public void onStationClick(StationPickerAdapter.Entry entry, View view) {
+                selectPickerEntry(entry,view);
+            }
+        });
+        autoCompleteTextView.setAdapter(stationPickerAdapter);
+    }
+
+    /** Selecting a station prepends it to the favourites (cap/dedup kept in StationFavorites). */
+    private void addToFavourites(Weather.WeatherLocation weatherLocation){
         if (stationFavorites==null){
             stationFavorites = new StationFavorites(context);
         }
@@ -1041,12 +1276,12 @@ public class MainActivity extends Activity {
             }
         }
         stationFavorites.addFavorite(weatherLocation);
-        loadStationsSpinner();
-    }
-
-    private void clearFavorites(){
-        stationFavorites.favorites = StationFavorites.deleteList(context);
-        loadStationsSpinner();
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                installPickerAdapter();
+            }
+        });
     }
 
     public void loadStationsData(){
@@ -1063,23 +1298,11 @@ public class MainActivity extends Activity {
                     @Override
                     public void newEntries(ArrayList<String> newEntries){
                         super.newEntries(newEntries);
+                        // async station/area suggestions append into the same adapter
                         runOnUiThread(new Runnable() {
                             @Override
                             public void run() {
-                                ArrayAdapter<String> stringArrayAdapter = new ArrayAdapter<String>(getBaseContext(), R.layout.custom_dropdown_item, entries);
-                                if (autoCompleteTextView==null){
-                                    autoCompleteTextView = (AutoCompleteTextView) findViewById(R.id.actionbar_textview);
-                                }
-                                autoCompleteTextView.setAdapter(stringArrayAdapter);
-                                autoCompleteTextView.setCompletionHint(context.getResources().getString(R.string.actionbar_textinput_hint));
-                                autoCompleteTextView.setDropDownWidth(ViewGroup.LayoutParams.MATCH_PARENT);
-                                autoCompleteTextView.setInputType(InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-                                autoCompleteTextView.setOnItemClickListener(clickListener);
-                                // anchor search icon to search
-                                ImageView search_icon = (ImageView) findViewById(R.id.actionbar_search_icon);
-                                search_icon.setOnClickListener(searchListener);
-                                // set listener to search field
-                                autoCompleteTextView.setOnKeyListener(searchOnEnterListener);
+                                installPickerAdapter();
                             }
                         });
                     }
@@ -1319,7 +1542,7 @@ public class MainActivity extends Activity {
         if (WeatherSettings.hasWeatherUpdatedFlag(context,WeatherSettings.UpdateType.STATION)){
             // in case of new station add it to the spinner list and update the spinner display
             if (WeatherSettings.hasWeatherUpdatedFlag(context,WeatherSettings.UpdateType.STATION)){
-                addToSpinner(WeatherSettings.getSetStationLocation(context));
+                addToFavourites(WeatherSettings.getSetStationLocation(context));
             }
             // force a re-load of weather data using the station from settings
             weatherCard = null;

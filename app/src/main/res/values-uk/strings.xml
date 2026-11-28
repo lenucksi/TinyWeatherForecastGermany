@@ -460,7 +460,7 @@
     <string name="hour">годину</string>
     <string name="preference_sync_weather_title">Синхронізувати погоду</string>
     <string name="favorites_delete_title">Видалити вибране</string>
-    <string name="favorites_delete_summary">Видалити все вибране, крім поточного місцезнаходження?</string>
+    <string name="favorites_delete_summary">Видалити %1$s з вибраного?</string>
     <string name="preference_sync_warnings_title">Синхронізувати попередження</string>
     <string name="sync_enable_notice">Натисніть тут, щоб увімкнути синхронізацію для %1$s.</string>
     <string name="battery_title">Оптимізація батареї</string>

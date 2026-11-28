@@ -78,6 +78,25 @@ public class StationFavorites {
         favorites = saveFavorites(context,newFavorites);
     }
 
+    /**
+     * TASK-62: remove a single favourite. The station is identified by its station id
+     * (name), which is unique even when alternate/municipality descriptions coincide.
+     * saveFavorites() keeps the cap and dedup rules intact.
+     */
+    public void removeFavorite(Weather.WeatherLocation favorite){
+        if (favorite==null){
+            return;
+        }
+        ArrayList<Weather.WeatherLocation> newFavorites = new ArrayList<Weather.WeatherLocation>();
+        for (int i=0; i<favorites.size(); i++){
+            Weather.WeatherLocation existing = favorites.get(i);
+            if ((existing.getName()==null) || (!existing.getName().equals(favorite.getName()))){
+                newFavorites.add(existing);
+            }
+        }
+        favorites = saveFavorites(context,newFavorites);
+    }
+
     public static Weather.WeatherLocation getDefaultWeatherLocation(){
         Weather.WeatherLocation defaultStation = new Weather.WeatherLocation();
         defaultStation.longitude = WeatherSettings.PREF_LONGITUDE_DEFAULT;
