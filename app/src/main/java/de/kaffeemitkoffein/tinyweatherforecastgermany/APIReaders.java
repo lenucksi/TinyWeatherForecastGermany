@@ -700,7 +700,7 @@ public class APIReaders {
            cancellation.cancel();
        }
 
-       public long getTimeStampFromString(String source){
+       public static long getTimeStampFromString(Context context, String source){
            if (source != null){
                SimpleDateFormat kml_dateFormat = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
                kml_dateFormat.setLenient(true);
@@ -724,6 +724,12 @@ public class APIReaders {
        }
 
        private WeatherWarning parseWarning(String zipfile) throws ParserConfigurationException, IOException, SAXException {
+           return parseWarning(context,zipfile,pollingTime);
+       }
+
+       /** TASK-94: static seam so real CAP fixtures can be parsed in JVM tests. */
+       static WeatherWarning parseWarning(Context context, String zipfile, long pollingTime)
+               throws ParserConfigurationException, IOException, SAXException {
            WeatherWarning warning = new WeatherWarning();
            // TASK-30: all warning XML goes through the hardened parser (no DTD, no entities).
            Document document = SecureXml.parse(zipfile);
@@ -747,7 +753,7 @@ public class APIReaders {
                // should be only one, but we take the latest
                Element element = (Element) nl.item(i);
                String time =  element.getFirstChild().getNodeValue();
-               warning.sent = getTimeStampFromString(time);
+               warning.sent = getTimeStampFromString(context,time);
            }
 
            nl = document.getElementsByTagName("status");
@@ -807,9 +813,9 @@ public class APIReaders {
                    warning.urgency = getValue(element,"urgency");
                    warning.severity = getValue(element,"severity");
                    warning.certainty = getValue(element,"certainty");
-                   warning.effective = getTimeStampFromString(getValue(element,"effective"));
-                   warning.onset = getTimeStampFromString(getValue(element,"onset"));
-                   warning.expires = getTimeStampFromString(getValue(element,"expires"));
+                   warning.effective = getTimeStampFromString(context,getValue(element,"effective"));
+                   warning.onset = getTimeStampFromString(context,getValue(element,"onset"));
+                   warning.expires = getTimeStampFromString(context,getValue(element,"expires"));
                    warning.senderName = getValue(element,"senderName");
                    warning.headline = getValue(element,"headline");
                    warning.description = getValue(element,"description");

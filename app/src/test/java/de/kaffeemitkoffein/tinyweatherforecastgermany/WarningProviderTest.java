@@ -163,6 +163,11 @@ public class WarningProviderTest {
         WarningProvider.WarningProviderState.saveLastUpdate(context, dkKey, 1234L);
         assertEquals(1234L, WarningProvider.WarningProviderState.loadLastUpdate(context, dkKey));
         assertEquals(0L, WarningProvider.WarningProviderState.loadLastUpdate(context, noKey));
+        assertFalse("legacy Atom feeds must not need a token", WarningProvider.METEOALARM.needsToken());
+        assertFalse(WarningProvider.DWD.needsToken());
+        WarningProvider.WarningProviderState.saveToken(context, "unused-edr-token");
+        assertEquals("unused-edr-token", WarningProvider.WarningProviderState.loadToken(context));
+        WarningProvider.WarningProviderState.saveToken(context, "");
         WarningProvider.WarningProviderState.rememberCapIds(context, dkKey,
                 java.util.Collections.singleton("cap-dk-1"));
         Set<String> ids = WarningProvider.WarningProviderState.loadCapIds(context, dkKey);

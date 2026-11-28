@@ -33,6 +33,7 @@
     <string name="warning_provider_attribution_meteoalarm" tools:ignore="MissingTranslation">Warnings: MeteoAlarm (%1$s) · CC BY 4.0 · meteoalarm.org</string>
     <string name="warning_provider_dwd_attribution" tools:ignore="MissingTranslation">Warnings: Deutscher Wetterdienst · CC BY 4.0</string>
     <string name="about_warning_sources" tools:ignore="MissingTranslation">Warning sources: Deutscher Wetterdienst (CC BY 4.0) and MeteoAlarm / EUMETNET (CC BY 4.0; additional redistribution terms apply, legal review pending). Warnings may be abbreviated; areas without geometry are identified by area code only.</string>
+    <string name="warning_provider_token_note" tools:ignore="MissingTranslation">Token/rate limits: the MeteoAlarm legacy Atom feeds used here are public and need no token. The token-gated EDR API is not used; it has a 10-minute data delay. Do not poll any provider more often than its cache policy allows.</string>
     <string name="new_station">Region changed to</string>
     <string name="license_button">License</string>
     <string name="update_button">Update</string>

@@ -31,6 +31,7 @@
     <string name="warning_provider_attribution_meteoalarm">Warnungen: MeteoAlarm (%1$s) · CC BY 4.0 · meteoalarm.org</string>
     <string name="warning_provider_dwd_attribution">Warnungen: Deutscher Wetterdienst · CC BY 4.0</string>
     <string name="about_warning_sources">Warnquellen: Deutscher Wetterdienst (CC BY 4.0) und MeteoAlarm / EUMETNET (CC BY 4.0; zusätzliche Weitergebungsbedingungen, rechtliche Prüfung ausstehend). Warnungen können gekürzt sein; Gebiete ohne Geometrie werden nur über ihren Gebietscode ausgewiesen.</string>
+    <string name="warning_provider_token_note">Token/Rate-Limits: Die hier verwendeten MeteoAlarm-Legacy-Atom-Feeds sind öffentlich und benötigen keinen Token. Die tokenpflichtige EDR-API wird nicht genutzt; ihre Datenverzögerung beträgt 10 Minuten. Bitte keinen Anbieter häufiger als in seiner Cache-Richtlinie vorgesehen abfragen.</string>
     <string name="new_station">Region geändert zu</string>
     <string name="license_button">Lizenz</string>
     <string name="about_button">Datenschutz/Über</string>

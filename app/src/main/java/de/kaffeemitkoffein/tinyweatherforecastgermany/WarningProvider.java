@@ -82,6 +82,12 @@ public interface WarningProvider {
     /** Minimum time between two automatic polls; 0 keeps the legacy DWD behaviour. */
     long minPollIntervalMillis();
 
+    /**
+     * True only for feeds that need an API token. The MeteoAlarm legacy Atom/CAP path is
+     * token-free; the documented EDR replacement needs a token and has a 10-minute data delay.
+     */
+    boolean needsToken();
+
     /** Upper bound of per-message documents downloaded in one poll. */
     int maxCapDocumentsPerPoll();
 
@@ -635,6 +641,8 @@ public interface WarningProvider {
         public static final String PREF_ETAG_PREFIX = "PREF_warning_cap_etag:";
         public static final String PREF_LAST_UPDATE_PREFIX = "PREF_warning_last_update:";
         public static final String PREF_CAP_IDS_PREFIX = "PREF_warning_cap_ids:";
+        /** Reserved for the token-gated EDR API; the legacy Atom feeds never use it. */
+        public static final String PREF_TOKEN_METEOALARM = "PREF_warning_token_meteoalarm";
         public static final String NO_GEOMETRY_HINT = "area codes only – no map outline";
         public static final int MAX_CACHED_CAP_IDS = 300;
 
@@ -684,6 +692,22 @@ public interface WarningProvider {
                 return;
             }
             prefs(context).edit().putLong(PREF_LAST_UPDATE_PREFIX + key, timestamp).apply();
+        }
+
+        public static String loadToken(Context context) {
+            if (context == null) {
+                return "";
+            }
+            String token = prefs(context).getString(PREF_TOKEN_METEOALARM, "");
+            return token == null ? "" : token;
+        }
+
+        public static void saveToken(Context context, String token) {
+            if (context == null) {
+                return;
+            }
+            prefs(context).edit().putString(PREF_TOKEN_METEOALARM,
+                    token == null ? "" : token).apply();
         }
 
         /** Immutable CAP ids already downloaded for this feed. */
@@ -762,6 +786,7 @@ public interface WarningProvider {
             return WarningLevel.fromDwdSeverity(capSeverity);
         }
         @Override public long minPollIntervalMillis() { return 0; }
+        @Override public boolean needsToken() { return false; }
         @Override public int maxCapDocumentsPerPoll() { return 0; }
         @Override public boolean isDwd() { return true; }
     };
@@ -806,6 +831,7 @@ public interface WarningProvider {
             return WarningLevel.fromAwarenessLevel("0; " + capSeverity);
         }
         @Override public long minPollIntervalMillis() { return 60_000L; }
+        @Override public boolean needsToken() { return false; }
         @Override public int maxCapDocumentsPerPoll() { return 12; }
         @Override public boolean isDwd() { return false; }
     };
@@ -822,6 +848,7 @@ public interface WarningProvider {
                                                       String countryKey, String language) { return null; }
         @Override public WarningLevel levelFor(String providerLevel, String capSeverity) { return null; }
         @Override public long minPollIntervalMillis() { return Long.MAX_VALUE; }
+        @Override public boolean needsToken() { return false; }
         @Override public int maxCapDocumentsPerPoll() { return 0; }
         @Override public boolean isDwd() { return false; }
     };
