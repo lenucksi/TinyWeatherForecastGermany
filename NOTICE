@@ -5,8 +5,9 @@ This fork: https://github.com/lenucksi/TinyWeatherForecastGermany
 Upstream:  https://codeberg.org/Starfish/TinyWeatherForecastGermany
 
 Main license: AGPL-3.0-or-later (full text in COPYING).
-F-Droid / IzzyOnDroid metadata License field: AGPL-3.0-or-later.
-Licensing rationale is kept in the project's local records (not published).
+The F-Droid listing for the upstream package displays GPL-3.0-or-later; that value
+belongs to the upstream build metadata, not to this fork.
+Licensing rationale: documentation/licensing.md.
 Copyright (c) 2020-2025 Pawel Dube and the upstream contributors.
 Fork modifications: Copyright (c) 2026 lenucksi and contributors.
 
