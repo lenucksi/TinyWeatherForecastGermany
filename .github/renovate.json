@@ -5,7 +5,6 @@
     "helpers:pinGitHubActionDigests",
     ":configMigration"
   ],
-  "schedule": ["before 5am on monday"],
   "timezone": "UTC",
   "dependencyDashboard": {
     "enabled": true
